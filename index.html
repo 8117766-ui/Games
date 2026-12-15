@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101426">
-    <meta name="description" content="Jump into the arena: a fan-made guide to Rocket League, its game modes, and the moves that make every match unforgettable.">
-    <title>Rocket League — Own the Arena</title>
+    <meta name="description" content="Play a quick, free Rocket League-inspired arcade game in your browser.">
+    <title>Rocket League — Play the Arena</title>
     <style>
       :root {
         color-scheme: dark;
@@ -295,6 +295,55 @@
       }
       .ticker span { color: var(--orange); font-size: 1.4rem; }
 
+      .game-section { background: linear-gradient(180deg, #101426, #141a2d); }
+      .game-shell {
+        overflow: hidden;
+        border: 1px solid rgb(89 186 255 / 28%);
+        border-radius: 10px;
+        background: #101725;
+        box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+      }
+      .game-topbar {
+        display: flex;
+        min-height: 64px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .game-score { display: flex; align-items: center; gap: 11px; font-family: var(--display); font-size: 1.3rem; }
+      .score-blue { color: var(--blue); }
+      .score-orange { color: var(--orange); }
+      .score-divider { color: var(--muted); }
+      .game-clock { min-width: 62px; color: var(--lime); font-variant-numeric: tabular-nums; text-align: center; }
+      .game-status { color: var(--muted); font-size: .78rem; text-align: right; }
+      .game-board { position: relative; background: #142a37; }
+      .game-board canvas { display: block; width: 100%; aspect-ratio: 9 / 5; touch-action: none; }
+      .game-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 18px;
+      }
+      .game-instructions { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+      .game-instructions strong { color: var(--ink); }
+      .touch-controls { display: none; align-items: center; gap: 7px; }
+      .touch-controls button {
+        min-width: 42px;
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #202a40;
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 800;
+        touch-action: none;
+      }
+      .touch-controls button[data-control="boost"] { color: var(--lime); }
+      .game-controls .button { flex: 0 0 auto; }
+
       section { padding: 100px 0; }
       .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 36px; }
       h2 {
@@ -417,6 +466,9 @@
         .mode-card { min-height: 235px; }
         .mode-card h3 { margin-top: 28px; }
         .how-grid { grid-template-columns: 1fr; gap: 36px; }
+        .game-controls { align-items: flex-start; flex-direction: column; }
+        .touch-controls { display: flex; }
+        .game-controls .button { width: 100%; }
         .footer-inner { align-items: flex-start; flex-direction: column; }
         .fan-note { text-align: left; }
       }
@@ -434,9 +486,10 @@
         </a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
         <div class="nav-links" id="nav-links" data-open="false">
+          <a href="#game">Play now</a>
           <a href="#modes">Game modes</a>
           <a href="#play">How to play</a>
-          <a class="nav-cta" href="#play">Enter the arena <span aria-hidden="true">↗</span></a>
+          <a class="nav-cta" href="#game">Enter the arena <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
     </header>
@@ -448,7 +501,7 @@
           <h1>Play it<br><span>in the air.</span></h1>
           <p class="hero-copy">Cars. Rocket boost. A ball the size of your ambition. Hit the pitch and make your own highlight reel.</p>
           <div class="actions">
-            <a class="button button-primary" href="#modes">Explore the game <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="button button-primary" href="#game">Play the game <span class="arrow" aria-hidden="true">↗</span></a>
             <a class="button button-secondary" href="#play">New to the pitch?</a>
           </div>
           <div class="hero-stats" aria-label="Game highlights">
@@ -472,6 +525,39 @@
           <div>Repeat</div>
         </div>
       </div>
+
+      <section class="game-section" id="game">
+        <div class="wrap">
+          <div class="section-heading">
+            <div><span class="eyebrow">Kickoff starts here</span><h2>Take the shot.</h2></div>
+            <p>Drive, boost, and outscore the orange rival in a quick browser match. No download or sign-in needed.</p>
+          </div>
+          <div class="game-shell">
+            <div class="game-topbar" aria-live="polite">
+              <div class="game-score" aria-label="Score">
+                <span class="score-blue">YOU <span id="player-score">0</span></span>
+                <span class="score-divider">—</span>
+                <span class="score-orange"><span id="opponent-score">0</span> CPU</span>
+              </div>
+              <span class="game-clock" id="game-clock">1:30</span>
+              <span class="game-status" id="game-status">Ready for kickoff</span>
+            </div>
+            <div class="game-board">
+              <canvas id="game-canvas" width="900" height="500" aria-label="Top-down soccer arena. Use arrow keys or WASD to drive, Space to boost, and score in the orange goal." role="img"></canvas>
+            </div>
+            <div class="game-controls">
+              <p class="game-instructions"><strong>Drive:</strong> WASD / arrow keys &nbsp; <strong>Boost:</strong> Space &nbsp; Beat the clock!</p>
+              <div class="touch-controls" aria-label="Touch controls">
+                <button type="button" data-control="left" aria-label="Steer left">←</button>
+                <button type="button" data-control="right" aria-label="Steer right">→</button>
+                <button type="button" data-control="drive" aria-label="Drive forward">↑</button>
+                <button type="button" data-control="boost" aria-label="Boost">⚡</button>
+              </div>
+              <button class="button button-primary" id="start-game" type="button">Start match <span class="arrow" aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section id="modes">
         <div class="wrap">
@@ -547,6 +633,307 @@
           navLinks.dataset.open = "false";
         }
       });
+
+      const canvas = document.querySelector("#game-canvas");
+      const ctx = canvas.getContext("2d");
+      const startButton = document.querySelector("#start-game");
+      const statusText = document.querySelector("#game-status");
+      const clockText = document.querySelector("#game-clock");
+      const keys = new Set();
+      const heldControls = new Set();
+      const field = { width: canvas.width, height: canvas.height, margin: 28, goalSize: 150 };
+      const player = { x: 190, y: 250, angle: 0, speed: 0, radius: 22, color: "#59baff" };
+      const rival = { x: 710, y: 250, angle: Math.PI, speed: 0, radius: 22, color: "#ff8248" };
+      const ball = { x: 450, y: 250, vx: 0, vy: 0, radius: 15 };
+      let playerScore = 0;
+      let rivalScore = 0;
+      let secondsLeft = 90;
+      let running = false;
+      let lastFrame = 0;
+      let timerRemainder = 0;
+
+      function resetKickoff() {
+        player.x = 190;
+        player.y = 250;
+        player.angle = 0;
+        player.speed = 0;
+        rival.x = 710;
+        rival.y = 250;
+        rival.angle = Math.PI;
+        rival.speed = 0;
+        ball.x = 450;
+        ball.y = 250;
+        ball.vx = 0;
+        ball.vy = 0;
+      }
+
+      function startMatch() {
+        playerScore = 0;
+        rivalScore = 0;
+        secondsLeft = 90;
+        timerRemainder = 0;
+        document.querySelector("#player-score").textContent = "0";
+        document.querySelector("#opponent-score").textContent = "0";
+        resetKickoff();
+        running = true;
+        statusText.textContent = "Match in progress";
+        startButton.textContent = "Restart match";
+        lastFrame = performance.now();
+        requestAnimationFrame(gameFrame);
+      }
+
+      function finishMatch() {
+        running = false;
+        const result = playerScore === rivalScore ? "It's a draw!" : playerScore > rivalScore ? "You win!" : "CPU takes it!";
+        statusText.textContent = result;
+        startButton.textContent = "Play again";
+      }
+
+      function inputIsDown(name) {
+        const aliases = {
+          w: ["arrowup", "drive"],
+          s: ["arrowdown"],
+          a: ["arrowleft", "left"],
+          d: ["arrowright", "right"],
+          " ": ["boost"]
+        };
+        return keys.has(name) || (aliases[name] || []).some((alias) => keys.has(alias) || heldControls.has(alias)) || heldControls.has(name);
+      }
+
+      function driveCar(car, forward, reverse, left, right, boost, delta) {
+        if (inputIsDown(left)) car.angle -= 2.8 * delta * (car.speed < 0 ? -1 : 1);
+        if (inputIsDown(right)) car.angle += 2.8 * delta * (car.speed < 0 ? -1 : 1);
+        if (inputIsDown(forward)) car.speed += (inputIsDown(boost) ? 430 : 260) * delta;
+        if (inputIsDown(reverse)) car.speed -= 190 * delta;
+        car.speed *= Math.pow(0.985, delta * 60);
+        car.speed = Math.max(-130, Math.min(inputIsDown(boost) ? 390 : 280, car.speed));
+        car.x += Math.cos(car.angle) * car.speed * delta;
+        car.y += Math.sin(car.angle) * car.speed * delta;
+        const edge = field.margin + car.radius;
+        car.x = Math.max(edge, Math.min(field.width - edge, car.x));
+        car.y = Math.max(edge, Math.min(field.height - edge, car.y));
+      }
+
+      function moveBall(delta) {
+        ball.x += ball.vx * delta;
+        ball.y += ball.vy * delta;
+        ball.vx *= Math.pow(0.986, delta * 60);
+        ball.vy *= Math.pow(0.986, delta * 60);
+        const top = field.margin + ball.radius;
+        const bottom = field.height - field.margin - ball.radius;
+        if (ball.y < top || ball.y > bottom) {
+          ball.y = Math.max(top, Math.min(bottom, ball.y));
+          ball.vy *= -0.78;
+        }
+        const goalTop = (field.height - field.goalSize) / 2;
+        const goalBottom = goalTop + field.goalSize;
+        if (ball.x < field.margin + ball.radius) {
+          if (ball.y > goalTop && ball.y < goalBottom) {
+            rivalScore++;
+            document.querySelector("#opponent-score").textContent = String(rivalScore);
+            statusText.textContent = "CPU scores!";
+            resetKickoff();
+            return;
+          }
+          ball.x = field.margin + ball.radius;
+          ball.vx *= -0.78;
+        } else if (ball.x > field.width - field.margin - ball.radius) {
+          if (ball.y > goalTop && ball.y < goalBottom) {
+            playerScore++;
+            document.querySelector("#player-score").textContent = String(playerScore);
+            statusText.textContent = "GOAL! Nice shot!";
+            resetKickoff();
+            return;
+          }
+          ball.x = field.width - field.margin - ball.radius;
+          ball.vx *= -0.78;
+        }
+      }
+
+      function collideWithBall(car) {
+        const dx = ball.x - car.x;
+        const dy = ball.y - car.y;
+        const distance = Math.hypot(dx, dy);
+        const minDistance = car.radius + ball.radius;
+        if (distance >= minDistance || distance === 0) return;
+        const nx = dx / distance;
+        const ny = dy / distance;
+        ball.x = car.x + nx * minDistance;
+        ball.y = car.y + ny * minDistance;
+        const impact = Math.max(100, Math.abs(car.speed) * 1.15);
+        ball.vx = nx * impact + Math.cos(car.angle) * Math.max(0, car.speed) * 0.48;
+        ball.vy = ny * impact + Math.sin(car.angle) * Math.max(0, car.speed) * 0.48;
+        car.speed *= 0.72;
+      }
+
+      function update(delta) {
+        driveCar(player, "w", "s", "a", "d", " ", delta);
+
+        const dx = ball.x - rival.x;
+        const dy = ball.y - rival.y;
+        const targetAngle = Math.atan2(dy, dx);
+        let angleDiff = targetAngle - rival.angle;
+        angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
+        rival.angle += Math.max(-2.2 * delta, Math.min(2.2 * delta, angleDiff));
+        rival.speed = Math.min(185, rival.speed + 120 * delta);
+        rival.x += Math.cos(rival.angle) * rival.speed * delta;
+        rival.y += Math.sin(rival.angle) * rival.speed * delta;
+        const edge = field.margin + rival.radius;
+        rival.x = Math.max(edge, Math.min(field.width - edge, rival.x));
+        rival.y = Math.max(edge, Math.min(field.height - edge, rival.y));
+
+        moveBall(delta);
+        collideWithBall(player);
+        collideWithBall(rival);
+        timerRemainder += delta;
+        if (timerRemainder >= 1) {
+          const elapsed = Math.floor(timerRemainder);
+          secondsLeft = Math.max(0, secondsLeft - elapsed);
+          timerRemainder -= elapsed;
+          clockText.textContent = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
+          if (secondsLeft === 0) finishMatch();
+        }
+      }
+
+      function drawCar(car, label) {
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        ctx.rotate(car.angle);
+        ctx.fillStyle = "rgb(0 0 0 / 28%)";
+        ctx.beginPath();
+        ctx.ellipse(2, 5, car.radius + 3, car.radius - 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#101725";
+        ctx.fillRect(-13, -21, 12, 5);
+        ctx.fillRect(7, -21, 12, 5);
+        ctx.fillRect(-13, 16, 12, 5);
+        ctx.fillRect(7, 16, 12, 5);
+        ctx.fillStyle = car.color;
+        ctx.beginPath();
+        ctx.moveTo(25, 0);
+        ctx.lineTo(13, -16);
+        ctx.lineTo(-15, -16);
+        ctx.lineTo(-21, -9);
+        ctx.lineTo(-21, 9);
+        ctx.lineTo(-15, 16);
+        ctx.lineTo(13, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#c8edff";
+        ctx.beginPath();
+        ctx.moveTo(8, -11);
+        ctx.lineTo(-8, -11);
+        ctx.lineTo(-13, -4);
+        ctx.lineTo(10, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff4bc";
+        ctx.fillRect(17, -10, 4, 5);
+        ctx.fillRect(17, 5, 4, 5);
+        if (label === "YOU" && inputIsDown(" ")) {
+          ctx.fillStyle = "#ffb36b";
+          ctx.beginPath();
+          ctx.moveTo(-20, -8);
+          ctx.lineTo(-34 - Math.random() * 8, 0);
+          ctx.lineTo(-20, 8);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawField() {
+        ctx.clearRect(0, 0, field.width, field.height);
+        const margin = field.margin;
+        const goalTop = (field.height - field.goalSize) / 2;
+        ctx.fillStyle = "#173c37";
+        ctx.fillRect(0, 0, field.width, field.height);
+        ctx.fillStyle = "rgb(255 255 255 / 3%)";
+        for (let x = margin; x < field.width - margin; x += 2 * margin) {
+          ctx.fillRect(x, margin, margin, field.height - margin * 2);
+        }
+        ctx.strokeStyle = "rgb(220 245 237 / 55%)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(margin, margin, field.width - margin * 2, field.height - margin * 2);
+        ctx.beginPath();
+        ctx.moveTo(field.width / 2, margin);
+        ctx.lineTo(field.width / 2, field.height - margin);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(field.width / 2, field.height / 2, 75, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgb(89 186 255 / 20%)";
+        ctx.fillRect(0, goalTop, margin + 7, field.goalSize);
+        ctx.fillStyle = "rgb(255 130 72 / 22%)";
+        ctx.fillRect(field.width - margin - 7, goalTop, margin + 7, field.goalSize);
+        ctx.strokeStyle = "rgb(255 255 255 / 60%)";
+        ctx.strokeRect(0, goalTop, margin + 7, field.goalSize);
+        ctx.strokeRect(field.width - margin - 7, goalTop, margin + 7, field.goalSize);
+      }
+
+      function draw() {
+        drawField();
+        drawCar(player, "YOU");
+        drawCar(rival, "CPU");
+        ctx.fillStyle = "rgb(0 0 0 / 30%)";
+        ctx.beginPath();
+        ctx.ellipse(ball.x + 2, ball.y + 5, ball.radius + 2, ball.radius - 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const ballGlow = ctx.createRadialGradient(ball.x - 5, ball.y - 6, 2, ball.x, ball.y, ball.radius + 4);
+        ballGlow.addColorStop(0, "#ffffff");
+        ballGlow.addColorStop(0.55, "#dcecff");
+        ballGlow.addColorStop(1, "#7396b7");
+        ctx.fillStyle = ballGlow;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (!running) {
+          ctx.fillStyle = "rgb(9 15 27 / 68%)";
+          ctx.fillRect(0, 0, field.width, field.height);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#f7f8ff";
+          ctx.font = "800 31px system-ui, sans-serif";
+          ctx.fillText(secondsLeft === 90 ? "READY FOR KICKOFF?" : statusText.textContent.toUpperCase(), field.width / 2, field.height / 2 - 8);
+          ctx.fillStyle = "#d3ff72";
+          ctx.font = "600 16px system-ui, sans-serif";
+          ctx.fillText("Press START MATCH to play", field.width / 2, field.height / 2 + 25);
+        }
+      }
+
+      function gameFrame(now) {
+        if (!running) return;
+        const delta = Math.min((now - lastFrame) / 1000, 0.04);
+        lastFrame = now;
+        update(delta);
+        draw();
+        if (running) requestAnimationFrame(gameFrame);
+      }
+
+      startButton.addEventListener("click", startMatch);
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) event.preventDefault();
+        keys.add(key);
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+      window.addEventListener("blur", () => {
+        keys.clear();
+        heldControls.clear();
+      });
+      document.querySelectorAll("[data-control]").forEach((button) => {
+        const control = button.dataset.control;
+        const start = (event) => {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          heldControls.add(control);
+        };
+        const end = () => heldControls.delete(control);
+        button.addEventListener("pointerdown", start);
+        button.addEventListener("pointerup", end);
+        button.addEventListener("pointercancel", end);
+        button.addEventListener("lostpointercapture", end);
+      });
+
+      draw();
     </script>
   </body>
 </html>
